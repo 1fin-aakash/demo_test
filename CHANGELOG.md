@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v1.1.0] - 2026-12-28
+
+### Added
+
+- [APIs]
+  - `GET - /health` returns the service status and its uptime in whole seconds.
+
 ## [v1.0.0] - 2026-12-28
 
 ### Added
