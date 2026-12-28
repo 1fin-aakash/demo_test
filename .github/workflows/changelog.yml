@@ -1,0 +1,44 @@
+name: Update changelog
+
+# Runs whenever a version tag such as v1.0.0 is pushed.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+# One run at a time, so two tags never edit the file together.
+concurrency:
+  group: changelog
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0 # full history and all tags
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+
+      - name: Write changelog entry
+        run: node scripts/changelog/generate.mjs "$GITHUB_REF_NAME"
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+      - name: Commit to main
+        run: |
+          git add CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git config user.name "changelog-bot"
+          git config user.email "changelog-bot@users.noreply.github.com"
+          git commit -m "docs: changelog for $GITHUB_REF_NAME"
+          git pull --rebase origin main
+          git push origin HEAD:main
